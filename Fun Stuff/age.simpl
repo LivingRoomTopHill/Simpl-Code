@@ -1,0 +1,10 @@
+ask "How old are you?" as age
+if age is less than 13
+    say "You are a kid"
+otherwise if age is less than 18
+    say "You are a teen"
+otherwise if age is more than 64
+    say "You are a senior citizen"
+otherwise
+    say "You are an adult"
+end

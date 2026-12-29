@@ -1,0 +1,21 @@
+score is 3
+if score is 3
+    say "You have 3 lives."
+otherwise
+    say "You have {score} lives left."
+end
+repeat 3 times
+    ask "How many states are in the USA?" as states
+if states is 50
+    say "Correct!"
+    stop
+otherwise
+    take 1 from score
+    say "You are wrong! Try again."
+    say "You have {score} lives left."
+    end
+end
+
+if score is 0
+    say "You lost! Try again."
+end

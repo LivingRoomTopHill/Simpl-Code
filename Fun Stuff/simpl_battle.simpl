@@ -1,0 +1,87 @@
+enemy_health is 100
+player_health is 100
+ammo is 3
+
+say "Simpl Battle v1.0"
+say " "
+ask "What is your name?" as name
+say " "
+ask "Start battle {name}?" as start
+start is lowercase text from start
+
+if start is in list "yes", "ok", "Yes", "Ok"
+    say "Starting..."
+    say " "
+while enemy_health and player_health is more than 0
+        roll is random number from 1 to 2
+    if roll is 1
+        say "{name} attacks first!"
+        ask "Punch, shoot, or spare?" as choice
+        choice is lowercase text from choice
+
+        if choice is "shoot"
+            if ammo is more than 0
+                take 30 from enemy_health
+                take 1 from ammo
+                say "Enemy health is now {enemy_health}!"
+                say "Ammo is now {ammo}!"
+                say " "
+            otherwise
+                say "You're out of ammo!"
+                say " "
+            end
+        otherwise if choice is "punch"
+            take 5 from enemy_health
+            say "Enemy health is now {enemy_health}!"
+            say " "
+        otherwise if choice is "spare"
+            say "You chose to spare! The enemy continues to fight."
+            say " "
+        otherwise
+            say "You hesitate and do nothing."
+            say " "
+        end
+    end
+
+    if roll is 2
+        say "Enemy attacks first!"
+        roll2 is random number from 1 to 3
+        if roll2 is 1
+            say "Enemy chooses punch!"
+            take 5 from player_health
+            say "{name} health is now {player_health}!"
+            say " "
+        end
+        if roll2 is 2
+            say "Enemy chooses scratch!"
+            take 30 from player_health
+            say "{name} health is now {player_health}!"
+            say " "
+        end
+        if roll2 is 3
+            say "Enemy chooses spare!"
+            take 0 from player_health
+            say "Enemy chose to spare! {name} continues to fight."
+            say " "
+        end
+    end
+    
+    if enemy_health is less than 1
+        say "{name} has won!"
+        stop
+    end
+    if player_health is less than 1
+        say "{name} has fallen! Enemy has won!"
+        stop
+    end
+otherwise
+    say "Maybe next time."
+end
+end
+
+if player_health is less than 0
+    set player_health to 0
+end
+if enemy_health is less than 0
+    set enemy_health to 0
+end
