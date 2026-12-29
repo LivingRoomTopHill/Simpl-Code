@@ -1,0 +1,234 @@
+# SIMPL COOKIE CLICKER
+
+# ---- The game's memory ----
+cookies is 0
+total is 0
+big is 110
+message is "Click the big cookie!"
+popups is empty list
+gold_time is 0
+gold_x is 0
+gold_y is 0
+
+# The shop is a list of records
+shop is empty list
+make stock with label, price, power
+    thing is record
+    set "label" of thing to label
+    set "price" of thing to price
+    set "power" of thing to power
+    set "owned" of thing to 0
+    add thing to shop
+end
+stock "Better Finger", 15, 1
+stock "Grandma", 100, 5
+stock "Cookie Farm", 600, 30
+stock "Factory", 3000, 150
+
+# ---- Helpers ----
+make near with ax, ay, bx, by, reach
+    dx is ax minus bx
+    dy is ay minus by
+    give back dx times dx plus dy times dy is less than reach times reach
+end
+
+make earn with amount
+    add amount to cookies
+    add amount to total
+end
+
+make click_power
+    finger is item 1 of shop
+    give back 1 plus "owned" of finger
+end
+
+make per_second
+    sum is 0
+    count i from 2 to length of shop
+        thing is item i of shop
+        add "owned" of thing times "power" of thing to sum
+    end
+    give back sum
+end
+
+make popup with label, px, py
+    p is record
+    set "label" of p to label
+    set "x" of p to px
+    set "y" of p to py
+    set "life" of p to 20
+    add p to popups
+end
+
+# ---- Drawing ----
+make chip with cx, cy
+    color "#5a2d0c"
+    circle at 230 plus cx times big divided by 110, 270 plus cy times big divided by 110 size big divided by 10
+end
+
+make screen
+    clear screen
+    color "white"
+    write "COOKIE CLICKER" at 230, 35 size 26
+    color "gold"
+    shown is round cookies
+    write "{shown} cookies" at 230, 80 size 22
+    color "white"
+    rate is result of per_second
+    write "{rate} per second" at 230, 110 size 12
+
+    color "#8b5a2b"
+    circle at 230, 270 size big plus 6
+    color "#d2914a"
+    circle at 230, 270 size big
+    chip -45, -50
+    chip 35, -60
+    chip 60, 10
+    chip -65, 15
+    chip -5, -5
+    chip -25, 65
+    chip 40, 55
+
+    y is 60
+    for each thing in shop
+        if cookies is at least "price" of thing
+            color "#2e8b57"
+        otherwise
+            color "#55556b"
+        end
+        box at 480, y size 290, 75
+        color "white"
+        label is "label" of thing
+        owned is "owned" of thing
+        price is "price" of thing
+        power is "power" of thing
+        write "{label}  x{owned}" at 625, y plus 25 size 15
+        if label is "Better Finger"
+            write "Cost {price}  |  +1 per click" at 625, y plus 53 size 11
+        otherwise
+            write "Cost {price}  |  +{power} per second" at 625, y plus 53 size 11
+        end
+        add 90 to y
+    end
+
+    if gold_time is more than 0
+        color "gold"
+        circle at gold_x, gold_y size 24
+        color "white"
+        write "BONUS" at gold_x, gold_y size 9
+    end
+
+    color "white"
+    for each p in popups
+        write "label" of p at "x" of p, "y" of p size 16
+    end
+    write message at 400, 450 size 14
+    color "#a0a0c0"
+    write "Press S to save, L to load" at 400, 480 size 10
+end
+
+# ---- Actions ----
+make tap with mx, my
+    if gold_time is more than 0 and result of near with mx, my, gold_x, gold_y, 26
+        bonus is 50 plus result of per_second times 20
+        earn bonus
+        gold_time is 0
+        message is "Golden cookie! +{bonus}"
+    otherwise if result of near with mx, my, 230, 270, big
+        power is result of click_power
+        earn power
+        popup "+{power}", mx, my
+        big is 100
+    otherwise if mx is at least 480 and mx is at most 770
+        y is 60
+        for each thing in shop
+            if my is at least y and my is at most y plus 75
+                buy thing
+            end
+            add 90 to y
+        end
+    end
+end
+
+make buy with thing
+    price is "price" of thing
+    label is "label" of thing
+    if cookies is at least price
+        take price from cookies
+        set "owned" of thing to "owned" of thing plus 1
+        set "price" of thing to round (price times 1.15)
+        message is "You bought: {label}"
+    otherwise
+        message is "Not enough cookies for {label}"
+    end
+end
+
+# Runs many times a second to animate
+make frame
+    if big is less than 110
+        add 2 to big
+    end
+    alive is empty list
+    for each p in popups
+        set "y" of p to "y" of p minus 3
+        set "life" of p to "life" of p minus 1
+        if "life" of p is more than 0
+            add p to alive
+        end
+    end
+    popups is alive
+    if gold_time is more than 0
+        take 1 from gold_time
+    otherwise if random number from 1 to 400 is 1
+        gold_time is 100
+        gold_x is random number from 40 to 440
+        gold_y is random number from 150 to 410
+    end
+    if total is at least 10000
+        message is "COOKIE MASTER! You baked over 10000 cookies!"
+    end
+    screen
+end
+
+make bake
+    earn result of per_second
+end
+
+# ---- Saving and loading ----
+make keep
+    numbers is list cookies, total
+    for each thing in shop
+        add "owned" of thing to numbers
+        add "price" of thing to numbers
+    end
+    save combine numbers with " " to file "cookie_save.txt"
+    message is "Game saved!"
+end
+
+make restore
+    try
+        numbers is words in read file "cookie_save.txt"
+        cookies is number from item 1 of numbers
+        total is number from item 2 of numbers
+        i is 3
+        for each thing in shop
+            set "owned" of thing to round number from item i of numbers
+            set "price" of thing to round number from item (i plus 1) of numbers
+            add 2 to i
+        end
+        message is "Game loaded!"
+    if it fails
+        message is "No saved game yet"
+    end
+end
+
+# ---- Start ----
+window 800 by 500 called "Cookie Clicker"
+background "#1e1e3c"
+when clicked does tap
+when key "s" does keep
+when key "l" does restore
+every 0.05 seconds do frame
+every 1 second do bake
+screen
+say "Cookie Clicker is running. Have fun!"
